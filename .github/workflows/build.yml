@@ -1,0 +1,32 @@
+name: Compilar APK de Expander
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch: # Permite ejecutarlo manualmente desde la pestaña Actions
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout del código
+      uses: actions/checkout@v4
+
+    - name: Configurar JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+
+    - name: Dar permisos de ejecución a gradlew
+      run: chmod +x gradlew
+
+    - name: Compilar con Gradle (APK de Debug)
+      run: ./gradlew assembleDebug
+
+    - name: Subir el APK como Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: expander-personalizado-apk
+        path: app/build/outputs/apk/debug/app-debug.apk
